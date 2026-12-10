@@ -1,0 +1,733 @@
+<title>Tessera Events</title>
+<meta name="claude:search" content="An event booking website for a conference and festival organizer called Tessera Events. Visitors browse and filter upcoming events, save favorites, open event pages with schedules, speakers and venue info, build a personal agenda, apply promo codes and book tickets that come with a QR code. Includes a live countdown, photo and video gallery with lightbox, sponsor packages, FAQ, newsletter, contact form and an organizer admin dashboard. Styled like a modern ticketing site with perforated ticket-stub cards in ink blue, cobalt and saffron, with a light and dark theme.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: ticket metaphor (events are perforated stubs); sticky top bar; one content column, max 1180px */
+:root{
+  --bg:#F3F4F8; --surface:#FFFFFF; --ink:#141833; --muted:#5B6180; --line:#DCDFEA;
+  --accent:#2747E8; --accent-ink:#FFFFFF; --stub:#F2B705; --stub-ink:#141833;
+  --ok:#1C8C5E; --warn:#B86E00; --bad:#C2372B; --soft:#E8EBF7; --heart:#E0336B;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1022; --surface:#171A33; --ink:#ECEEFA; --muted:#A3A8C6; --line:#2A2E4D;
+  --accent:#7088FF; --accent-ink:#0E1022; --stub:#F5C531; --stub-ink:#141833;
+  --ok:#4CC48F; --warn:#F0A740; --bad:#F27265; --soft:#20244A; --heart:#FF6B95; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1022; --surface:#171A33; --ink:#ECEEFA; --muted:#A3A8C6; --line:#2A2E4D;
+  --accent:#7088FF; --accent-ink:#0E1022; --stub:#F5C531; --stub-ink:#141833;
+  --ok:#4CC48F; --warn:#F0A740; --bad:#F27265; --soft:#20244A; --heart:#FF6B95; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font:700 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 20px;font-weight:600;cursor:pointer;text-decoration:none;background:var(--accent);color:var(--accent-ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px -10px var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.btn.small{padding:8px 14px;font-size:14px}
+.btn.danger{background:var(--bad);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;display:inline-grid;place-items:center;font-size:17px}
+
+/* media with gradient fallback */
+.cover{position:relative;overflow:hidden;max-width:100%;background:linear-gradient(135deg,hsl(var(--h1) 70% 30%),hsl(var(--h2) 70% 45%))}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+a:hover .cover img,.zoom:hover img{transform:scale(1.05)}
+
+/* top bar */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px var(--f-display);text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:6px;background:conic-gradient(var(--accent) 0 25%,var(--stub) 0 50%,var(--accent) 0 75%,var(--stub) 0)}
+nav.main{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+nav.main a{padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:500;color:var(--muted)}
+nav.main a:hover{color:var(--ink)}
+nav.main a[aria-current="page"]{background:var(--soft);color:var(--ink)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.fav-count{position:relative}
+.fav-count b{position:absolute;top:-4px;right:-4px;background:var(--heart);color:#fff;font:700 10px/16px var(--f-mono);min-width:16px;height:16px;border-radius:8px;text-align:center;padding:0 3px}
+.menu-btn{display:none}
+@media (max-width:860px){
+  .menu-btn{display:inline-grid}
+  .top-actions{margin-left:auto}
+  nav.main{display:none;width:100%;padding-bottom:12px;order:5}
+  nav.main.open{display:flex}
+}
+
+main{padding-block:32px 64px;min-height:70vh}
+section+section{margin-top:64px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sec-head h2{font-size:clamp(26px,3.4vw,38px)}
+
+/* hero */
+.hero{border-radius:24px;overflow:hidden;position:relative;color:#fff;--h1:235;--h2:280}
+.hero .cover{position:absolute;inset:0}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(100deg,rgba(10,12,34,.92) 0%,rgba(10,12,34,.7) 45%,rgba(10,12,34,.15) 100%)}
+.hero .in{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;padding:56px 40px}
+.hero h1{font-size:clamp(38px,6vw,74px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--stub)}
+.hero p.lead{margin-top:18px;font-size:18px;opacity:.88;max-width:50ch}
+.hero .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.hero .btn.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.count{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:22px}
+.count h3{font-size:20px;margin:6px 0 16px}
+.count .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.count .cd div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 4px}
+.count .cd b{display:block;font:700 28px var(--f-mono)}
+.count .cd span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.count .eyebrow{color:var(--stub)}
+@media (max-width:860px){.hero .in{grid-template-columns:1fr;padding:36px 22px}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px;margin-bottom:64px}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stats b{display:block;font:800 32px var(--f-display)}
+.stats span{color:var(--muted);font-size:14px}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ticket card */
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 108px;background:var(--surface);border-radius:var(--r);overflow:hidden;position:relative;color:inherit;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,24,51,.35);transition:transform .2s,box-shadow .2s}
+.ticket:hover{transform:translateY(-4px);box-shadow:0 1px 0 var(--line),0 18px 40px -20px rgba(20,24,51,.45)}
+.ticket>a{text-decoration:none;color:inherit;display:contents}
+.ticket .main{display:flex;flex-direction:column;min-width:0}
+.ticket .cover{aspect-ratio:16/9}
+.ticket .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.ticket h3{font-size:21px}
+.ticket .meta{color:var(--muted);font-size:14px}
+.heart{position:absolute;top:12px;left:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;font-size:18px;display:grid;place-items:center;color:#141833;transition:transform .15s}
+.heart:hover{transform:scale(1.1)}
+.heart[aria-pressed="true"]{color:var(--heart)}
+.heart.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.stub{background:var(--stub);color:var(--stub-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;position:relative;padding:12px 6px;border-left:2px dashed rgba(20,24,51,.35)}
+.stub::before,.stub::after{content:"";position:absolute;left:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.stub::before{top:-11px}.stub::after{bottom:-11px}
+.stub .mo{font:700 12px var(--f-mono);letter-spacing:.14em}
+.stub .d{font:800 44px/1 var(--f-display)}
+.stub .p{font:700 13px var(--f-mono);margin-top:8px}
+.grid-events{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px}
+.tag{display:inline-block;font:700 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 8px;border-radius:6px;background:var(--soft);color:var(--ink);width:fit-content}
+.bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.bar.hot i{background:var(--bad)}
+.avail{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+/* filters */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:500;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search,.sel{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px}
+.search{flex:1;min-width:200px;max-width:320px}
+.empty{padding:40px;text-align:center;color:var(--muted);background:var(--surface);border-radius:16px;border:1px dashed var(--line)}
+
+/* event detail */
+.ev-hero{border-radius:22px;overflow:hidden;position:relative;color:#fff;min-height:360px;display:flex;align-items:flex-end}
+.ev-hero .cover{position:absolute;inset:0}
+.ev-hero .in{position:relative;padding:28px;background:linear-gradient(transparent,rgba(10,12,30,.85));width:100%;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.ev-hero h1{font-size:clamp(32px,5vw,58px);font-weight:800;max-width:18ch}
+.ev-hero .facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px;font-size:15px;opacity:.95}
+.ev-hero .acts{display:flex;gap:8px}
+.ev-hero .icon-btn{background:rgba(255,255,255,.92);color:#141833;border:0}
+.ev-hero .icon-btn[aria-pressed="true"]{color:var(--heart)}
+.ev-grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:32px;margin-top:32px;align-items:start}
+@media (max-width:940px){.ev-grid{grid-template-columns:1fr}}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.prose{max-width:66ch}
+.prose p+p{margin-top:12px}
+.incl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-top:20px}
+.incl div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.day-switch{display:flex;gap:8px;margin-bottom:10px}
+.slot{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.slot .t{font:700 14px var(--f-mono);color:var(--accent)}
+.slot h4{font-size:16px;font-family:var(--f-body);font-weight:600}
+.slot .who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-top:4px}
+.slot .who img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.slot .room{font-size:12px;color:var(--muted)}
+.agenda-btn{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.agenda-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.speakers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px}
+.spk{background:var(--surface);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);cursor:pointer;text-align:left;padding:0;transition:border-color .2s,transform .2s}
+.spk:hover{border-color:var(--accent);transform:translateY(-3px)}
+.spk .cover{aspect-ratio:1/1}
+.spk .cover img{z-index:1}
+.spk .cover .ini{position:absolute;inset:0;display:grid;place-items:center;font:800 40px var(--f-display);color:#fff}
+.spk .txt{padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.spk b{font-size:16px}
+.spk span{font-size:13px;color:var(--muted)}
+.venue{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:640px){.venue{grid-template-columns:1fr}}
+.venue .cover{border-radius:14px;aspect-ratio:4/3}
+
+/* booking panel */
+.book{background:var(--surface);border-radius:18px;padding:22px;border:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px)}
+.book h3{font-size:22px;margin-bottom:14px}
+.tier{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;margin-bottom:10px;transition:border-color .15s}
+.tier:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.tier input{accent-color:var(--accent)}
+.tier small{display:block;color:var(--muted);font-size:12.5px}
+.tier .pr{font:700 15px var(--f-mono)}
+.tier.sold{opacity:.5;cursor:not-allowed}
+.qty{display:flex;align-items:center;gap:10px;margin:14px 0}
+.qty button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-size:18px}
+.promo{display:flex;gap:8px;margin-bottom:6px}
+.promo input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;text-transform:uppercase}
+.promo-msg{font-size:13px;min-height:20px}
+.promo-msg.ok{color:var(--ok)}.promo-msg.bad{color:var(--bad)}
+.lines{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:12px;margin-top:6px;font-size:14px}
+.lines div{display:flex;justify-content:space-between}
+.lines .disc{color:var(--ok)}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+.total b{font:800 28px var(--f-display)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-weight:600;font-size:14px}
+.field input,.field select,.field textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;width:100%}
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:var(--bad)}
+.field .err{color:var(--bad);font-size:13px}
+.steps{display:flex;gap:8px;margin-bottom:16px}
+.steps span{flex:1;height:4px;border-radius:99px;background:var(--soft)}
+.steps span.on{background:var(--accent)}
+.paym{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.paym label{border:1.5px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px;font-weight:600;cursor:pointer}
+.paym label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.paym input{position:absolute;opacity:0;pointer-events:none}
+.note{font-size:12.5px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* issued ticket */
+.issued{background:var(--ink);color:var(--bg);border-radius:16px;overflow:hidden;animation:rise .5s ease-out}
+@keyframes rise{from{transform:translateY(12px)}}
+.issued .top-i{padding:18px}
+.issued .code{font:700 18px var(--f-mono);letter-spacing:.08em}
+.issued .bottom-i{background:var(--stub);color:var(--stub-ink);padding:16px 18px;display:flex;gap:16px;align-items:center;border-top:2px dashed rgba(20,24,51,.4)}
+.issued canvas{width:84px;height:84px;background:#fff;border-radius:6px;image-rendering:pixelated}
+
+/* my space */
+.agenda-list{display:flex;flex-direction:column;gap:10px}
+.agenda-item{display:grid;grid-template-columns:140px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+@media (max-width:640px){.agenda-item{grid-template-columns:1fr}}
+.my-tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+
+/* gallery */
+.masonry{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));grid-auto-rows:200px;gap:14px}
+.masonry button{border:0;padding:0;border-radius:14px;overflow:hidden;cursor:zoom-in;position:relative;background:none}
+.masonry button.tall{grid-row:span 2}
+.masonry .cover{position:absolute;inset:0}
+.masonry .cap{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(10,12,30,.8));color:#fff;text-align:left;font-size:14px;font-weight:600}
+.play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.play i{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.play i::after{content:"";border-left:18px solid #141833;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.lb{position:fixed;inset:0;background:rgba(6,8,20,.92);z-index:70;display:grid;grid-template-rows:1fr auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));color:#fff}
+.lb .stage{position:relative;border-radius:14px;overflow:hidden;min-height:0}
+.lb .stage .cover{position:absolute;inset:0}
+.lb .stage img{object-fit:contain;background:#000}
+.lb .bar2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;flex-wrap:wrap}
+.lb .icon-btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+
+/* sponsors */
+.tier-label{margin:24px 0 12px}
+.spons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+.spons div{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:96px;display:grid;place-items:center;padding:16px;text-align:center;transition:transform .2s}
+.spons div:hover{transform:translateY(-3px)}
+.spons.gold div{min-height:130px}
+.wm{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.wm.serif{font-family:Georgia,serif;font-weight:700;font-style:italic}
+.wm.mono{font-family:var(--f-mono);font-size:18px}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.packs{grid-template-columns:1fr}}
+.pack{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.pack.feat{border-color:var(--accent);box-shadow:0 18px 40px -24px var(--accent)}
+.pack ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pack .pr{font:800 30px var(--f-display)}
+
+/* faq + newsletter */
+.faq{display:flex;flex-direction:column;gap:10px;max-width:820px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 18px}
+.faq summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";font:700 20px var(--f-mono);color:var(--accent);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding-bottom:16px;color:var(--muted)}
+.news{background:var(--ink);color:var(--bg);border-radius:22px;padding:36px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.news h2{font-size:clamp(24px,3vw,34px)}
+.news form{display:flex;gap:10px;flex-wrap:wrap}
+.news input{flex:1;min-width:200px;border:0;border-radius:999px;padding:12px 18px;background:var(--bg);color:var(--ink)}
+.news .btn{background:var(--stub);color:var(--stub-ink)}
+@media (max-width:760px){.news{grid-template-columns:1fr;padding:24px}}
+
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media (max-width:820px){.contact{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px}
+.ok-msg{background:color-mix(in srgb,var(--ok) 14%,var(--surface));border:1px solid var(--ok);border-radius:12px;padding:14px;margin-top:12px}
+.counter{font-size:12px;color:var(--muted);text-align:right}
+
+/* admin */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font:800 28px var(--f-display);margin-top:6px}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.chart .row{display:grid;grid-template-columns:170px minmax(0,1fr) 70px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.chart .row .bar{height:14px}
+.chart .row span:last-child{font-family:var(--f-mono);text-align:right}
+@media (max-width:640px){.chart .row{grid-template-columns:1fr 60px}.chart .row .bar{grid-column:1/-1;order:3}}
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{font:700 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.pub{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.draft{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pill.low{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.admin-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;margin-top:24px;align-items:start}
+@media (max-width:1000px){.admin-grid{grid-template-columns:1fr}}
+.row-acts{display:flex;gap:6px;flex-wrap:wrap}
+.confirm{display:flex;gap:6px;align-items:center;font-size:13px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:90;font-weight:600;animation:rise .3s}
+.modal{position:fixed;inset:0;background:rgba(10,12,30,.6);display:grid;place-items:center;z-index:60;padding:16px;overflow-y:auto}
+.modal .card{max-width:560px;width:100%;position:relative;padding:0;overflow:hidden}
+.modal .x{position:absolute;top:12px;right:12px;border:0;background:rgba(255,255,255,.9);color:#141833;border-radius:10px;width:36px;height:36px;cursor:pointer;z-index:2}
+.modal .cover{aspect-ratio:16/9}
+.modal .pad{padding:22px}
+
+footer{border-top:1px solid var(--line);padding-block:40px;color:var(--muted);font-size:14px;background:var(--surface)}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}
+footer h4{color:var(--ink);font-size:15px;margin-bottom:10px}
+footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+footer .legal{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:760px){footer .cols{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home"><i></i>Tessera</a>
+    <nav class="main" id="nav">
+      <a href="#home">Home</a>
+      <a href="#events">Events</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#sponsors">Sponsors</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+      <a href="#admin">Admin</a>
+    </nav>
+    <div class="top-actions">
+      <a class="icon-btn fav-count" href="#my-space" aria-label="My tickets and saved events">♥<b id="favN" hidden>0</b></a>
+      <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme">◐</button>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="logo" href="#home"><i></i>Tessera</a><p style="margin-top:12px;max-width:36ch">Conferences, festivals and workshops worth showing up for. Book in under a minute.</p></div>
+      <div><h4>Explore</h4><ul><li><a href="#events">All events</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#my-space">My tickets</a></li></ul></div>
+      <div><h4>Organizers</h4><ul><li><a href="#sponsors">Become a sponsor</a></li><li><a href="#admin">Dashboard</a></li><li><a href="#contact">Group bookings</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact us</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Tessera Events. All rights reserved.</span><span>Privacy · Terms · Refund policy</span></div>
+  </div>
+</footer>
+<div id="layer"></div>
+
+<script>
+/* ---------- Images (Unsplash, free licence). Replace any URL here to change a photo. ---------- */
+const IMG=id=>w=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
+const PHOTOS={
+ hero:IMG("photo-1492684223066-81342ee5ff30"),
+ lumen:IMG("photo-1540575467063-178a50c2df87"),
+ harbor:IMG("photo-1501281668745-f7f57925c3b4"),
+ green:IMG("photo-1511578314322-379afb476865"),
+ pixel:IMG("photo-1517048676732-d65bc937f952"),
+ dinner:IMG("photo-1414235077428-338989a2e8c0"),
+ data:IMG("photo-1505373877841-8d25f7d46678"),
+ stage:IMG("photo-1475721027785-f74eccf877e2"),
+ network:IMG("photo-1515187029135-18ee286d815b"),
+ crowd:IMG("photo-1523580494863-6f3031224c94"),
+ lights:IMG("photo-1470229722913-7c0e2dbbafd3"),
+ friends:IMG("photo-1528605248644-14dd04022da1"),
+ meeting:IMG("photo-1556761175-b413da4baf72"),
+ p_amara:IMG("photo-1494790108377-be9c29b29330"),
+ p_joel:IMG("photo-1500648767791-00dcc994a43e"),
+ p_sofia:IMG("photo-1438761681033-6461ffad8d80"),
+ p_kenji:IMG("photo-1472099645785-5658abf4ff4e"),
+ p_nadia:IMG("photo-1534528741775-53994a69daeb"),
+ p_leo:IMG("photo-1506794778202-cad84cf45f1d")
+};
+function media(key,w,h1,h2,alt,extra=""){const f=PHOTOS[key];return `<div class="cover" style="--h1:${h1};--h2:${h2}">${f?`<img src="${f(w)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`:""}${extra}</div>`}
+
+/* ---------- Data ---------- */
+const SEED_EVENTS=[
+ {id:"lumen-summit",title:"Lumen Product Summit",cat:"Tech",date:"2027-03-18T09:00",days:2,city:"Lisbon",venue:"Pavilhão Norte",img:"lumen",h1:228,h2:265,cap:1200,sold:934,status:"pub",
+  blurb:"Two days on building digital products people love: strategy, design, applied AI and growth. Expect sharp keynotes, hands-on workshops and the best hallway conversations of the year.",
+  tiers:[{n:"Standard",p:249,d:"Both days and all workshops",left:180},{n:"VIP",p:590,d:"Front row seats and speakers' dinner",left:12},{n:"Student",p:89,d:"Valid student ID required",left:0}],
+  spk:["amara","joel","sofia","kenji"],
+  sched:[[["09:00","Registration and coffee","","Lobby"],["09:45","Opening keynote: products after AI","amara","Main stage"],["11:00","Workshop: prototype in 90 minutes","sofia","Room B"],["14:00","Measuring what matters","joel","Main stage"],["16:30","Founders panel","kenji","Main stage"]],
+         [["09:30","Design systems at scale","sofia","Main stage"],["11:00","From 0 to 100,000 users","kenji","Room A"],["14:00","Closing and networking","","Terrace"]]]},
+ {id:"harbor-nights",title:"Harbor Nights Festival",cat:"Music",date:"2027-05-02T19:00",days:3,city:"Marseille",venue:"Quai des Docks",img:"harbor",h1:330,h2:20,cap:5000,sold:4710,status:"pub",
+  blurb:"Three nights of live music by the water, with electronic, jazz and afrobeat stages. Food trucks, art installations and sunset sets every evening.",
+  tiers:[{n:"1-night pass",p:45,d:"Entry for one evening",left:220},{n:"3-night pass",p:110,d:"Full festival access",left:70}],
+  spk:["nadia","leo"],
+  sched:[[["19:00","Doors open","","Gate A"],["20:30","Sunset jazz set","leo","Harbor stage"],["23:00","Electronic stage","nadia","Dock stage"]],[["19:00","Afrobeat live","nadia","Harbor stage"],["22:00","Late-night jam session","leo","Club tent"]],[["18:00","Grand finale","nadia","Harbor stage"]]]},
+ {id:"green-build",title:"Green Build Forum",cat:"Business",date:"2027-04-09T08:30",days:1,city:"Geneva",venue:"Centre Rive",img:"green",h1:150,h2:190,cap:400,sold:212,status:"pub",
+  blurb:"One day for decision makers in real estate and sustainable construction. Case studies, financing models and a guided site visit.",
+  tiers:[{n:"Professional",p:320,d:"Talks and lunch included",left:150},{n:"Exhibitor",p:1400,d:"6 m² booth included",left:6}],
+  spk:["joel","amara"],
+  sched:[[["08:30","Welcome","","Hall 1"],["09:15","Low-carbon buildings: where are we?","amara","Hall 1"],["11:00","Financing renovation","joel","Hall 1"],["15:00","Guided site visit","","Meeting point"]]]},
+ {id:"pixel-craft",title:"Pixel Craft Workshop",cat:"Workshop",date:"2027-02-21T15:00",days:1,city:"Online",venue:"Live stream",img:"pixel",h1:280,h2:320,cap:300,sold:96,status:"pub",
+  blurb:"A hands-on live interface design workshop with exercises and personal feedback on your work.",
+  tiers:[{n:"Live",p:39,d:"Live access",left:180},{n:"Live + replay",p:59,d:"Replay for 6 months",left:24}],
+  spk:["sofia"],
+  sched:[[["15:00","Grids and vertical rhythm","sofia","Stream"],["16:15","Interface typography","sofia","Stream"],["17:30","Live portfolio reviews","sofia","Stream"]]]},
+ {id:"founders-dinner",title:"Founders Dinner Club",cat:"Business",date:"2027-03-04T19:30",days:1,city:"Dubai",venue:"Marina Hall",img:"dinner",h1:40,h2:10,cap:80,sold:74,status:"pub",
+  blurb:"A private dinner for 80 founders with three short talks and plenty of time to connect.",
+  tiers:[{n:"Seat",p:180,d:"Dinner and networking",left:6}],
+  spk:["kenji","amara"],
+  sched:[[["19:30","Welcome drinks","","Terrace"],["20:30","Raising in 2027","kenji","Dining room"],["21:30","Dinner","","Dining room"]]]},
+ {id:"data-society",title:"Data & Society Days",cat:"Tech",date:"2027-06-12T10:00",days:2,city:"Montreal",venue:"Palais Est",img:"data",h1:190,h2:240,cap:900,sold:120,status:"draft",
+  blurb:"How data serves cities, public health and the media.",
+  tiers:[{n:"Standard",p:199,d:"2-day access",left:780}],
+  spk:["joel","sofia"],
+  sched:[[["10:00","Opening","joel","Main hall"]],[["10:00","Workshops","sofia","Rooms 1–4"]]]}
+];
+const SPK={
+ amara:{n:"Amara Okafor",r:"Head of Product, Northwind Labs",h:20,img:"p_amara",bio:"15 years in digital products. She has led product teams of 40 people across Europe and West Africa."},
+ joel:{n:"Joel Marchetti",r:"Data Lead, Studio Kappa",h:200,img:"p_joel",bio:"Specialist in impact measurement and executive dashboards."},
+ sofia:{n:"Sofia Lindqvist",r:"Principal Designer, Fjord UI",h:300,img:"p_sofia",bio:"She designs design systems used by more than 200 developers."},
+ kenji:{n:"Kenji Arata",r:"Founder, Loop & Co",h:150,img:"p_kenji",bio:"Serial founder of three SaaS companies, one acquired in 2024."},
+ nadia:{n:"Nadia Benali",r:"DJ and producer",h:330,img:"p_nadia",bio:"A regular on European stages, blending house, afrobeat and traditional vocals."},
+ leo:{n:"Leo Ferrand Quartet",r:"Jazz quartet",h:45,img:"p_leo",bio:"A modern jazz quartet with two albums on an independent label."}
+};
+const GALLERY=[
+ {img:"stage",cap:"Opening keynote, Lumen 2026",type:"photo",tall:true},
+ {img:"lights",cap:"Harbor Nights aftermovie",type:"video"},
+ {img:"network",cap:"Networking on the terrace",type:"photo"},
+ {img:"crowd",cap:"Full house on day two",type:"photo"},
+ {img:"friends",cap:"Festival friends at sunset",type:"photo",tall:true},
+ {img:"meeting",cap:"Workshop highlights",type:"video"},
+ {img:"lumen",cap:"Main stage, Lumen 2026",type:"photo"},
+ {img:"dinner",cap:"Founders Dinner, Dubai",type:"photo"}
+];
+const SPONSORS={gold:[["Northwind Labs",""],["Fjord UI","serif"]],silver:[["Studio Kappa","mono"],["Loop & Co",""],["Atlas Rail","serif"],["Meridian Bank",""]],partners:[["Radio Onde","mono"],["Campus 42",""],["Ville Verte","serif"],["Kiosk Media",""],["Hotel Corail","serif"]]};
+const PROMOS={EARLY10:{pct:10,label:"Early bird, 10% off"},TESSERA20:{pct:20,label:"Partner code, 20% off"}};
+const MO=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+/* ---------- State + storage ---------- */
+const KEY="tessera-v2";
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const saved=store.get();
+const EVENTS=Array.isArray(saved.events)?saved.events:JSON.parse(JSON.stringify(SEED_EVENTS));
+const state={filter:"All",q:"",sort:"date",favOnly:false,tab:"about",day:0,step:1,tierIdx:-1,qty:1,promo:null,form:{name:"",email:"",pay:"card"},issued:null,contactSent:false,newsDone:false,pendingDelete:null,adminQ:"",lbIndex:-1,galFilter:"All",
+ bookings:saved.bookings||[],favs:saved.favs||[],agenda:saved.agenda||[]};
+function save(){store.set({events:EVENTS,bookings:state.bookings,favs:state.favs,agenda:state.agenda,theme:saved.theme})}
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+function dParts(s){const d=new Date(s);return{d:d.getDate(),m:MO[d.getMonth()],full:d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}),time:d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}}
+const minPrice=e=>Math.min(...e.tiers.map(t=>t.p));
+const pub=()=>EVENTS.filter(e=>e.status==="pub");
+const isFav=id=>state.favs.includes(id);
+function toast(m){$$(".toast").forEach(t=>t.remove());const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function initials(n){return n.split(" ").map(w=>w[0]).slice(0,2).join("")}
+function updateFavBadge(){const b=$("#favN");const n=state.favs.length+state.bookings.length;b.hidden=!n;b.textContent=n}
+
+/* ---------- Components ---------- */
+function ticketCard(e){const p=dParts(e.date);const pct=Math.round(e.sold/e.cap*100);
+ return `<article class="ticket">
+  <button class="heart" data-fav="${e.id}" aria-pressed="${isFav(e.id)}" aria-label="${isFav(e.id)?"Remove from saved":"Save event"}">${isFav(e.id)?"♥":"♡"}</button>
+  <a href="#event-${e.id}">
+  <div class="main">${media(e.img,700,e.h1,e.h2,e.title)}<div class="body">
+   <span class="tag">${esc(e.cat)}</span>
+   <h3>${esc(e.title)}</h3>
+   <div class="meta">${esc(e.city)} · ${esc(e.venue)}${e.days>1?` · ${e.days} days`:""}</div>
+   <div class="bar ${pct>=90?"hot":""}" aria-hidden="true"><i style="width:${pct}%"></i></div>
+   <div class="avail"><span>${pct>=90?"🔥 Almost sold out":pct+"% booked"}</span><span class="mono">${(e.cap-e.sold).toLocaleString("en-US")} left</span></div>
+  </div></div>
+  <div class="stub"><span class="mo">${p.m}</span><span class="d">${p.d}</span><span class="p">from $${minPrice(e)}</span></div></a></article>`}
+function speakersGrid(ids){return `<div class="speakers">${ids.map(id=>{const s=SPK[id];
+ return `<button class="spk" data-spk="${id}">${media(s.img,400,s.h,s.h+40,s.n,`<span class="ini" aria-hidden="true">${initials(s.n)}</span>`)}<span class="txt"><b>${esc(s.n)}</b><span>${esc(s.r)}</span></span></button>`}).join("")}</div>`}
+
+/* ---------- Views ---------- */
+function viewHome(){const next=pub().filter(e=>new Date(e.date)>new Date()).sort((a,b)=>a.date.localeCompare(b.date));const f=next[0]||pub()[0];
+ const sold=pub().reduce((a,e)=>a+e.sold,0);
+ return `<section class="hero">${media("hero",1600,235,280,"Crowd at a live event")}<div class="shade"></div>
+  <div class="in"><div><span class="eyebrow" style="color:var(--stub)">Conferences · Festivals · Workshops</span>
+   <h1 style="margin-top:12px">Book your seat <em>in 60 seconds.</em></h1>
+   <p class="lead">Tessera brings together the events worth showing up for: detailed schedules, great speakers, online tickets and instant confirmation.</p>
+   <div class="cta"><a class="btn" href="#events">Browse events</a><a class="btn ghost" href="#event-${f.id}">Next up: ${esc(f.title)}</a></div></div>
+   <div class="count"><span class="eyebrow">Next event starts in</span><h3>${esc(f.title)} · ${esc(f.city)}</h3>
+    <div class="cd" data-cd="${f.date}"><div><b data-u="d">00</b><span>Days</span></div><div><b data-u="h">00</b><span>Hours</span></div><div><b data-u="m">00</b><span>Min</span></div><div><b data-u="s">00</b><span>Sec</span></div></div>
+    <a class="btn" href="#event-${f.id}" style="width:100%;margin-top:16px;background:var(--stub);color:var(--stub-ink)">Get tickets · from $${minPrice(f)}</a></div>
+  </div></section>
+  <div class="stats"><div><b data-count="${pub().length}">${pub().length}</b><span>upcoming events</span></div><div><b data-count="${sold}">${sold.toLocaleString("en-US")}</b><span>tickets sold</span></div><div><b data-count="${Object.keys(SPK).length}">${Object.keys(SPK).length}</b><span>speakers and artists</span></div><div><b data-count="6">6</b><span>cities</span></div></div>
+ <section><div class="sec-head"><div><span class="eyebrow">On sale now</span><h2>Featured events</h2></div><a class="btn ghost small" href="#events">See all events →</a></div>
+  <div class="grid-events">${next.slice(0,3).map(ticketCard).join("")}</div></section>
+ <section><div class="sec-head"><div><span class="eyebrow">Line-up</span><h2>Speakers and artists</h2></div></div>${speakersGrid(Object.keys(SPK))}</section>
+ <section>${newsletter()}</section>`}
+
+function viewEvents(){const cats=["All",...new Set(pub().map(e=>e.cat))];
+ let list=pub().filter(e=>(state.filter==="All"||e.cat===state.filter)&&(e.title+" "+e.city+" "+e.venue).toLowerCase().includes(state.q.toLowerCase())&&(!state.favOnly||isFav(e.id)));
+ list.sort({date:(a,b)=>a.date.localeCompare(b.date),price:(a,b)=>minPrice(a)-minPrice(b),popular:(a,b)=>b.sold/b.cap-a.sold/a.cap}[state.sort]);
+ return `<section><div class="sec-head"><div><span class="eyebrow">2027 calendar</span><h2>All events</h2></div><span class="mono" style="color:var(--muted)">${list.length} result${list.length===1?"":"s"}</span></div>
+  <div class="filters">${cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===state.filter}">${esc(c)}</button>`).join("")}
+   <button class="chip" id="favOnly" aria-pressed="${state.favOnly}">♥ Saved</button>
+   <input class="search" id="q" type="search" placeholder="Search by city, title or venue" value="${esc(state.q)}" aria-label="Search events">
+   <select class="sel" id="sort" aria-label="Sort events"><option value="date" ${state.sort==="date"?"selected":""}>Soonest first</option><option value="price" ${state.sort==="price"?"selected":""}>Lowest price</option><option value="popular" ${state.sort==="popular"?"selected":""}>Most popular</option></select></div>
+  <div class="grid-events">${list.length?list.map(ticketCard).join(""):`<div class="empty" style="grid-column:1/-1">No events match these filters. <button class="btn ghost small" id="resetF" style="margin-left:8px">Reset filters</button></div>`}</div></section>`}
+
+function viewEvent(id){const e=EVENTS.find(x=>x.id===id);if(!e||e.status!=="pub")return `<div class="empty">This event is not available anymore. <a href="#events">Back to all events</a></div>`;
+ const p=dParts(e.date);
+ if(state.tierIdx<0)state.tierIdx=Math.max(0,e.tiers.findIndex(t=>t.left>0));
+ const tabs={about:"About",schedule:"Schedule",speakers:"Speakers",venue:"Venue"};
+ let content="";
+ if(state.tab==="about")content=`<div class="prose"><p>${esc(e.blurb)}</p><p>Your ticket includes access to every session on the schedule, a welcome kit and the event app. Doors open 45 minutes before the first session.</p></div>
+  <div class="incl"><div>🎟️ Instant e-ticket with QR code</div><div>🔁 Free transfer up to 48 h before</div><div>♿ Step-free access</div><div>☕ Coffee and snacks included</div></div>`;
+ if(state.tab==="schedule"){const d=Math.min(state.day,e.sched.length-1);
+  content=`${e.sched.length>1?`<div class="day-switch">${e.sched.map((_,i)=>`<button class="chip" data-day="${i}" aria-pressed="${i===d}">Day ${i+1}</button>`).join("")}</div>`:""}
+  <div>${e.sched[d].map((s,i)=>{const key=`${e.id}|${d}|${i}`;const on=state.agenda.includes(key);const sp=s[2]&&SPK[s[2]];
+   return `<div class="slot"><span class="t">${s[0]}</span><div><h4>${esc(s[1])}</h4><div class="who">${sp?`<button class="agenda-btn" style="border:0;padding:0;background:none" data-spk="${s[2]}">${esc(sp.n)}</button> · `:""}<span class="room">${esc(s[3]||"")}</span></div></div>
+   <button class="agenda-btn" data-agenda="${key}" aria-pressed="${on}">${on?"✓ In my agenda":"+ My agenda"}</button></div>`}).join("")}</div>`}
+ if(state.tab==="speakers")content=speakersGrid(e.spk);
+ if(state.tab==="venue")content=`<div class="venue">${media("network",800,e.h1,e.h2,e.venue)}<div><h3 style="font-size:24px">${esc(e.venue)}</h3><p style="color:var(--muted);margin:8px 0 14px">${esc(e.city)}</p>
+  <p>Capacity: <b class="mono">${e.cap.toLocaleString("en-US")}</b> guests. Public transport stops within a 5-minute walk. Bike parking and a cloakroom are available on site.</p>
+  <a class="btn ghost small" style="margin-top:16px" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(e.venue+" "+e.city)}" target="_blank" rel="noopener">Open in maps ↗</a></div></div>`;
+ return `<a href="#events" class="btn ghost small" style="margin-bottom:16px">← All events</a>
+ <div class="ev-hero">${media(e.img,1600,e.h1,e.h2,e.title)}<div class="in"><div><span class="tag" style="background:var(--stub);color:var(--stub-ink)">${esc(e.cat)}</span>
+  <h1 style="margin-top:10px">${esc(e.title)}</h1>
+  <div class="facts"><span>📅 ${p.full}${e.days>1?` · ${e.days} days`:""}</span><span>🕘 ${p.time}</span><span>📍 ${esc(e.venue)}, ${esc(e.city)}</span></div></div>
+  <div class="acts"><button class="icon-btn" data-fav="${e.id}" aria-pressed="${isFav(e.id)}" aria-label="Save event">${isFav(e.id)?"♥":"♡"}</button><button class="icon-btn" id="shareBtn" aria-label="Copy event link">🔗</button></div></div></div>
+ <div class="ev-grid"><div>
+  <div class="tabs" role="tablist">${Object.entries(tabs).map(([k,v])=>`<button role="tab" data-tab="${k}" aria-selected="${state.tab===k}">${v}</button>`).join("")}</div>
+  ${content}</div>
+  <aside class="book" id="book">${bookPanel(e)}</aside></div>`}
+
+function priceCalc(e){const t=e.tiers[state.tierIdx]||e.tiers[0];const sub=t.p*state.qty;const disc=state.promo?Math.round(sub*PROMOS[state.promo].pct)/100:0;const fee=Math.round((sub-disc)*0.03*100)/100;return{t,sub,disc,fee,total:Math.round((sub-disc+fee)*100)/100}}
+function bookPanel(e){
+ if(state.issued&&state.issued.ev===e.id)return issuedTicket(state.issued,e,true);
+ const c=priceCalc(e);const allSold=e.tiers.every(t=>!t.left);
+ const steps=`<div class="steps" aria-label="Step ${state.step} of 2"><span class="on"></span><span class="${state.step>1?"on":""}"></span></div>`;
+ const lines=`<div class="lines"><div><span>${state.qty} × ${esc(c.t.n)}</span><span class="mono">${usd(c.sub)}</span></div>${c.disc?`<div class="disc"><span>${esc(state.promo)}</span><span class="mono">−${usd(c.disc)}</span></div>`:""}<div><span>Service fee (3%)</span><span class="mono">${usd(c.fee)}</span></div></div>
+  <div class="total"><span>Total</span><b class="mono">${usd(c.total)}</b></div>`;
+ if(allSold)return `<h3>Sold out</h3><p style="color:var(--muted)">All tickets for this event are gone. Save it to hear first if seats open up.</p>`;
+ if(state.step===1)return `${steps}<h3>Choose your tickets</h3>
+  ${e.tiers.map((x,i)=>`<label class="tier ${x.left?"":"sold"}"><input type="radio" name="tier" value="${i}" ${i===state.tierIdx?"checked":""} ${x.left?"":"disabled"}><span><b>${esc(x.n)}</b><small>${esc(x.d)}${x.left?(x.left<20?` · only ${x.left} left`:""):" · sold out"}</small></span><span class="pr">${usd(x.p)}</span></label>`).join("")}
+  <div class="qty"><span style="flex:1;font-weight:600">Quantity</span><button id="minus" aria-label="Remove one ticket">−</button><span class="mono" style="min-width:20px;text-align:center" aria-live="polite">${state.qty}</span><button id="plus" aria-label="Add one ticket">+</button></div>
+  <div class="promo"><input id="promo" placeholder="Promo code" value="${esc(state.promo||"")}" aria-label="Promo code"><button class="btn ghost small" id="applyPromo">${state.promo?"Remove":"Apply"}</button></div>
+  <div class="promo-msg ${state.promo?"ok":""}" id="promoMsg">${state.promo?"✓ "+PROMOS[state.promo].label:"Try EARLY10"}</div>
+  ${lines}
+  <button class="btn" id="next" style="width:100%;margin-top:16px">Continue</button>`;
+ return `${steps}<h3>Your details</h3>
+  <form id="bookForm" novalidate>
+   <div class="field"><label for="bname">Full name</label><input id="bname" required value="${esc(state.form.name)}" autocomplete="name"><span class="err" id="e-name"></span></div>
+   <div class="field"><label for="bemail">Email</label><input id="bemail" type="email" required value="${esc(state.form.email)}" autocomplete="email"><span class="err" id="e-email"></span></div>
+   <div class="field"><label>Payment method</label><div class="paym">
+    ${[["card","Card"],["paypal","PayPal"],["momo","Mobile Money"]].map(([v,l])=>`<label><input type="radio" name="pay" value="${v}" ${state.form.pay===v?"checked":""}>${l}</label>`).join("")}</div></div>
+   <div class="note">🔒 Secure payment with Stripe, PayPal or Mobile Money.</div>
+   ${lines}
+   <div style="display:flex;gap:10px;margin-top:16px"><button type="button" class="btn ghost" id="back">Back</button><button class="btn" id="payBtn" style="flex:1">Pay ${usd(c.total)}</button></div>
+  </form>`}
+function issuedTicket(b,e,withActions){return `${withActions?`<h3>🎉 You're going!</h3>`:""}<div class="issued"><div class="top-i"><span class="eyebrow" style="color:inherit;opacity:.7">${esc(e.title)} · ${dParts(e.date).full}</span>
+   <div style="font:700 20px var(--f-display);margin:6px 0">${esc(b.name)}</div><div style="opacity:.8;font-size:14px">${b.qty} × ${esc(b.tier)} · ${usd(b.total)}</div></div>
+   <div class="bottom-i"><canvas class="qr" data-code="${b.code}" width="21" height="21" aria-label="Ticket QR code"></canvas><div><span class="eyebrow" style="color:inherit">Ticket code</span><div class="code">${b.code}</div></div></div></div>
+   ${withActions?`<p style="font-size:13px;color:var(--muted);margin:12px 0">Your ticket has been sent to ${esc(b.email)}. Show this code at the entrance.</p>
+   <div style="display:flex;gap:8px"><a class="btn ghost" href="#my-space" style="flex:1">My tickets</a><button class="btn ghost" id="again" style="flex:1">Book again</button></div>`:""}`}
+
+function viewMySpace(){const favs=EVENTS.filter(e=>isFav(e.id)&&e.status==="pub");
+ const ag=state.agenda.map(k=>{const[id,d,i]=k.split("|");const e=EVENTS.find(x=>x.id===id);if(!e||!e.sched[d]||!e.sched[d][i])return null;const s=e.sched[d][i];return{k,e,d:+d,s}}).filter(Boolean);
+ return `<section><div class="sec-head"><div><span class="eyebrow">Saved on this device</span><h2>My space</h2></div></div>
+  <h3 style="font-size:22px;margin-bottom:14px">My tickets</h3>
+  ${state.bookings.length?`<div class="my-tickets">${state.bookings.slice().reverse().map(b=>{const e=EVENTS.find(x=>x.id===b.ev);return e?issuedTicket(b,e,false):""}).join("")}</div>`:`<div class="empty">No tickets yet. <a href="#events">Find an event</a> and book in under a minute.</div>`}
+  <h3 style="font-size:22px;margin:36px 0 14px">My agenda</h3>
+  ${ag.length?`<div class="agenda-list">${ag.map(a=>`<div class="agenda-item"><span class="mono" style="color:var(--accent);font-weight:700">Day ${a.d+1} · ${a.s[0]}</span><div><b>${esc(a.s[1])}</b><div style="color:var(--muted);font-size:14px"><a href="#event-${a.e.id}">${esc(a.e.title)}</a>${a.s[3]?" · "+esc(a.s[3]):""}</div></div><button class="agenda-btn" data-agenda="${a.k}" aria-pressed="true">Remove</button></div>`).join("")}</div>`:`<div class="empty">Open an event's schedule and tap “+ My agenda” to build your personal plan.</div>`}
+  <h3 style="font-size:22px;margin:36px 0 14px">Saved events</h3>
+  ${favs.length?`<div class="grid-events">${favs.map(ticketCard).join("")}</div>`:`<div class="empty">Tap the ♡ on any event to save it here.</div>`}</section>`}
+
+function viewGallery(){const types=["All","Photos","Videos"];const items=GALLERY.map((g,i)=>({...g,i})).filter(g=>state.galFilter==="All"||(state.galFilter==="Photos"?g.type==="photo":g.type==="video"));
+ return `<section><div class="sec-head"><div><span class="eyebrow">Photos and videos</span><h2>Moments from past editions</h2></div>
+  <div class="filters" style="margin:0">${types.map(t=>`<button class="chip" data-gal="${t}" aria-pressed="${state.galFilter===t}">${t}</button>`).join("")}</div></div>
+  <div class="masonry">${items.map(g=>`<button class="zoom ${g.tall?"tall":""}" data-lb="${g.i}" aria-label="Open ${esc(g.cap)}">${media(g.img,700,(g.i*47)%360,(g.i*47+60)%360,g.cap)}${g.type==="video"?`<div class="play"><i></i></div>`:""}<span class="cap">${g.type==="video"?"▶ ":""}${esc(g.cap)}</span></button>`).join("")}</div></section>`}
+function openLightbox(i){state.lbIndex=i;const g=GALLERY[i];
+ $("#layer").innerHTML=`<div class="lb" role="dialog" aria-modal="true" aria-label="Gallery viewer"><div class="stage">${media(g.img,1600,(i*47)%360,(i*47+60)%360,g.cap)}${g.type==="video"?`<div class="play"><i></i></div>`:""}</div>
+ <div class="bar2"><span><b>${esc(g.cap)}</b> <span class="mono" style="opacity:.7">${i+1} / ${GALLERY.length}</span></span><span style="display:flex;gap:8px"><button class="icon-btn" id="lbPrev" aria-label="Previous">←</button><button class="icon-btn" id="lbNext" aria-label="Next">→</button><button class="icon-btn" id="lbClose" aria-label="Close">✕</button></span></div></div>`;
+ $("#lbPrev").onclick=()=>openLightbox((i-1+GALLERY.length)%GALLERY.length);$("#lbNext").onclick=()=>openLightbox((i+1)%GALLERY.length);$("#lbClose").onclick=closeLayer;$("#lbClose").focus()}
+function closeLayer(){$("#layer").innerHTML="";state.lbIndex=-1}
+
+function viewSponsors(){const row=(arr,cls)=>`<div class="spons ${cls}">${arr.map(([n,s])=>`<div><span class="wm ${s}">${esc(n)}</span></div>`).join("")}</div>`;
+ const packs=[["Partner",1500,["Logo on website and app","2 event passes","Social media mention"]],["Silver",4000,["Everything in Partner","Booth space (6 m²)","6 event passes","Logo on stage screens"],true],["Gold",9000,["Everything in Silver","Keynote slot (15 min)","12 VIP passes","Naming of a stage or room"]]];
+ return `<section><div class="sec-head"><div><span class="eyebrow">They make it happen</span><h2>Sponsors and partners</h2></div></div>
+  <div class="tier-label eyebrow">Gold sponsors</div>${row(SPONSORS.gold,"gold")}
+  <div class="tier-label eyebrow">Silver sponsors</div>${row(SPONSORS.silver,"")}
+  <div class="tier-label eyebrow">Media and community partners</div>${row(SPONSORS.partners,"")}</section>
+  <section><div class="sec-head"><div><span class="eyebrow">2027 season</span><h2>Become a sponsor</h2></div></div>
+  <div class="packs">${packs.map(([n,p,f,feat])=>`<div class="pack ${feat?"feat":""}">${feat?`<span class="tag" style="background:var(--accent);color:var(--accent-ink)">Most chosen</span>`:""}<h3 style="font-size:22px">${n}</h3><div class="pr mono">${usd(p)}</div><ul>${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn ${feat?"":"ghost"}" data-pack="${n}">Request the ${n} pack</button></div>`).join("")}</div></section>`}
+
+function viewFaq(){const q=[["Can I get a refund?","Tickets are refundable up to 14 days before the event. After that, you can transfer your ticket to someone else for free up to 48 hours before doors open."],["How do I receive my ticket?","Right after payment, your e-ticket with a QR code is shown on screen and sent by email. It is also saved in “My space”."],["Which payment methods do you accept?","Visa, Mastercard, American Express, PayPal and Mobile Money."],["Do you offer group discounts?","Yes. Groups of 10 or more get a dedicated rate. Use the contact form and choose “Group booking”."],["Is the venue accessible?","All our venues offer step-free access, accessible toilets and reserved seating. Tell us your needs and we will prepare for your arrival."],["Can I change my ticket type?","Yes, you can upgrade to a higher tier at any time by paying the difference, as long as seats are available."]];
+ return `<section><div class="sec-head"><div><span class="eyebrow">Help center</span><h2>Frequently asked questions</h2></div></div>
+  <div class="faq">${q.map(([a,b],i)=>`<details ${i===0?"open":""}><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`).join("")}</div>
+  <p style="margin-top:20px;color:var(--muted)">Still have a question? <a href="#contact">Contact our team</a>.</p></section>`}
+
+function newsletter(){return `<div class="news"><div><span class="eyebrow" style="color:var(--stub)">Newsletter</span><h2 style="margin-top:8px">Hear about new events before everyone else.</h2></div>
+ ${state.newsDone?`<p style="font-weight:600">✓ You're on the list. Watch your inbox for early-bird codes.</p>`:`<form id="newsForm" novalidate><input id="newsMail" type="email" placeholder="you@email.com" aria-label="Email address"><button class="btn">Subscribe</button><span id="newsErr" style="width:100%;color:var(--stub);font-size:13px"></span></form>`}</div>`}
+
+function viewContact(){return `<section class="contact"><div><span class="eyebrow">Contact</span><h2 style="font-size:clamp(28px,4vw,44px);margin:8px 0 14px">A question, a partnership, a group booking?</h2>
+  <p style="color:var(--muted);max-width:46ch">Our team replies within one business day. Groups of 10 or more get a dedicated rate.</p>
+  <div class="card" style="margin-top:22px;display:flex;flex-direction:column;gap:14px">
+   <div><span class="eyebrow">Email</span><div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span class="mono" id="mailTxt">hello@tessera-events.com</span><button class="btn ghost small" id="copyMail">Copy</button></div></div>
+   <div><span class="eyebrow">Hours</span><div>Monday to Friday, 9 am – 6 pm</div></div></div></div>
+  <div class="card">${state.contactSent?`<h3>Message sent</h3><div class="ok-msg">Thank you! Our team will get back to you within one business day.</div><button class="btn ghost" id="cagain" style="margin-top:14px">Send another message</button>`:
+  `<form id="cform" novalidate>
+   <div class="field"><label for="cname">Name</label><input id="cname" required autocomplete="name"><span class="err" id="ce-name"></span></div>
+   <div class="field"><label for="cmail">Email</label><input id="cmail" type="email" required autocomplete="email"><span class="err" id="ce-mail"></span></div>
+   <div class="field"><label for="csub">Subject</label><select id="csub">${["Question about a booking","Sponsorship","Group booking","Press"].map(s=>`<option ${state.contactSubject===s?"selected":""}>${s}</option>`).join("")}</select></div>
+   <div class="field"><label for="cmsg">Message</label><textarea id="cmsg" rows="5" maxlength="600" required>${esc(state.contactPrefill||"")}</textarea><span class="counter" id="cCount">0 / 600</span><span class="err" id="ce-msg"></span></div>
+   <button class="btn">Send message</button></form>`}</div></section>`}
+
+function viewAdmin(){const rev=state.bookings.reduce((a,b)=>a+b.total,0)+EVENTS.reduce((a,e)=>a+e.sold*minPrice(e),0);
+ const sold=EVENTS.reduce((a,e)=>a+e.sold,0);const cap=EVENTS.reduce((a,e)=>a+e.cap,0);
+ const list=EVENTS.filter(e=>e.title.toLowerCase().includes(state.adminQ.toLowerCase()));
+ const maxSold=Math.max(...EVENTS.map(e=>e.sold),1);
+ return `<section><div class="sec-head"><div><span class="eyebrow">Organizer dashboard</span><h2>Admin</h2></div><button class="btn ghost small" id="resetData">Reset sample data</button></div>
+  <div class="kpis"><div class="kpi"><span class="eyebrow">Events</span><b>${EVENTS.length}</b></div><div class="kpi"><span class="eyebrow">Tickets sold</span><b class="mono">${sold.toLocaleString("en-US")}</b></div><div class="kpi"><span class="eyebrow">Revenue</span><b class="mono">$${Math.round(rev/1000).toLocaleString("en-US")}k</b></div><div class="kpi"><span class="eyebrow">Fill rate</span><b class="mono">${Math.round(sold/cap*100)}%</b></div></div>
+  <div class="chart"><span class="eyebrow">Tickets sold per event</span><div style="margin-top:12px">${EVENTS.slice().sort((a,b)=>b.sold-a.sold).map(e=>`<div class="row"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.title)}</span><div class="bar ${e.sold/e.cap>=.9?"hot":""}"><i style="width:${e.sold/maxSold*100}%"></i></div><span>${e.sold.toLocaleString("en-US")}</span></div>`).join("")}</div></div>
+  <div class="admin-grid"><div><input class="search" id="adminQ" style="max-width:none;width:100%;margin-bottom:12px" placeholder="Filter events" value="${esc(state.adminQ)}" aria-label="Filter events">
+  <div class="tbl-wrap"><table><thead><tr><th>Event</th><th>Date</th><th>Sales</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${list.map(e=>{const pct=Math.round(e.sold/e.cap*100);return `<tr><td><b>${esc(e.title)}</b><div style="color:var(--muted);font-size:13px">${esc(e.city)}</div></td><td class="num">${e.date.slice(0,10)}</td>
+   <td><div class="bar ${pct>=90?"hot":""}" style="width:120px"><i style="width:${pct}%"></i></div><span class="mono" style="font-size:12px">${e.sold}/${e.cap}</span> ${pct>=90?'<span class="pill low">Almost full</span>':""}</td>
+   <td><span class="pill ${e.status}">${e.status==="pub"?"Published":"Draft"}</span></td>
+   <td>${state.pendingDelete===e.id?`<span class="confirm">Delete for good? <button class="btn danger small" data-del-yes="${e.id}">Delete</button><button class="btn ghost small" data-del-no>Cancel</button></span>`:
+    `<span class="row-acts"><a class="btn ghost small" href="#event-${e.id}">View</a><button class="btn ghost small" data-toggle="${e.id}">${e.status==="pub"?"Unpublish":"Publish"}</button><button class="btn ghost small" data-del="${e.id}" aria-label="Delete ${esc(e.title)}">🗑</button></span>`}</td></tr>`}).join("")}
+  </tbody></table></div></div>
+  <div class="card"><h3 style="margin-bottom:14px">Add an event</h3><form id="aform" novalidate>
+   <div class="field"><label for="at">Title</label><input id="at" required placeholder="e.g. Night Market Live"><span class="err" id="ae"></span></div>
+   <div class="field"><label for="ad">Date and time</label><input id="ad" type="datetime-local" required value="2027-07-10T18:00"></div>
+   <div class="field"><label for="ac">City</label><input id="ac" required value="London"></div>
+   <div class="field"><label for="acat">Category</label><select id="acat"><option>Tech</option><option>Music</option><option>Business</option><option>Workshop</option></select></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label for="ap">Ticket price ($)</label><input id="ap" type="number" min="0" value="60"></div>
+   <div class="field"><label for="acap">Capacity</label><input id="acap" type="number" min="1" value="250"></div></div>
+   <button class="btn" style="width:100%">Publish event</button></form></div></div>
+  <h3 style="margin:32px 0 12px">Latest bookings</h3>
+  ${state.bookings.length?`<div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Event</th><th>Tickets</th><th>Payment</th><th>Amount</th></tr></thead><tbody>${state.bookings.slice().reverse().map(b=>{const e=EVENTS.find(x=>x.id===b.ev);return `<tr><td class="num">${b.code}</td><td>${esc(b.name)}<div style="color:var(--muted);font-size:12px">${esc(b.email)}</div></td><td>${esc(e?e.title:"Deleted event")}</td><td class="num">${b.qty} × ${esc(b.tier)}</td><td>${{card:"Card",paypal:"PayPal",momo:"Mobile Money"}[b.pay]||"Card"}</td><td class="num">${usd(b.total)}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty">No bookings yet. They appear here as soon as someone books.</div>`}
+ </section>`}
+
+/* ---------- Router ---------- */
+const VIEWS={home:viewHome,events:viewEvents,gallery:viewGallery,sponsors:viewSponsors,faq:viewFaq,contact:viewContact,admin:viewAdmin,"my-space":viewMySpace};
+function render(){const h=location.hash.slice(1)||"home";const app=$("#app");let key=h;
+ if(h.startsWith("event-")){app.innerHTML=viewEvent(h.slice(6));key="events"}
+ else{app.innerHTML=(VIEWS[h]||viewHome)();if(!VIEWS[h])key="home"}
+ $$("nav.main a").forEach(a=>{if(a.getAttribute("href")==="#"+key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ bind(h);drawQRs();tickCountdown();updateFavBadge();animateCounts()}
+function rerenderBook(){const e=EVENTS.find(x=>x.id===location.hash.slice(7));if(!e)return;$("#book").innerHTML=bookPanel(e);bind(location.hash.slice(1));drawQRs()}
+
+/* ---------- Effects ---------- */
+function code(){const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="TS-";for(let i=0;i<8;i++){s+=c[Math.floor(Math.random()*c.length)];if(i===3)s+="-"}return s}
+function drawQRs(){$$("canvas.qr").forEach(cv=>{const x=cv.getContext("2d");let seed=[...cv.dataset.code].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+ const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;x.fillStyle="#fff";x.fillRect(0,0,21,21);x.fillStyle="#141833";
+ for(let i=0;i<21;i++)for(let j=0;j<21;j++)if(rnd()>.52)x.fillRect(i,j,1,1);
+ [[0,0],[14,0],[0,14]].forEach(([a,b])=>{x.fillStyle="#141833";x.fillRect(a,b,7,7);x.fillStyle="#fff";x.fillRect(a+1,b+1,5,5);x.fillStyle="#141833";x.fillRect(a+2,b+2,3,3)})})}
+function tickCountdown(){const el=$("[data-cd]");if(!el)return;let ms=new Date(el.dataset.cd)-new Date();if(ms<0)ms=0;
+ const v={d:Math.floor(ms/864e5),h:Math.floor(ms/36e5)%24,m:Math.floor(ms/6e4)%60,s:Math.floor(ms/1e3)%60};
+ for(const k in v){const b=el.querySelector(`[data-u="${k}"]`);if(b)b.textContent=String(v[k]).padStart(2,"0")}}
+setInterval(tickCountdown,1000);
+function animateCounts(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;$$("[data-count]").forEach(el=>{const end=+el.dataset.count;const t0=performance.now();
+ const step=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=Math.round(end*(1-Math.pow(1-p,3))).toLocaleString("en-US");if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function openSpk(id){const s=SPK[id];const evs=EVENTS.filter(e=>e.spk.includes(id)&&e.status==="pub");
+ $("#layer").innerHTML=`<div class="modal" id="m"><div class="card" role="dialog" aria-modal="true" aria-label="${esc(s.n)}"><button class="x" id="mx" aria-label="Close">✕</button>
+ ${media(s.img,900,s.h,s.h+40,s.n)}<div class="pad"><h3 style="font-size:26px">${esc(s.n)}</h3><div style="color:var(--muted)">${esc(s.r)}</div><p style="margin:14px 0">${esc(s.bio)}</p>
+ <span class="eyebrow">Appearing at</span><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${evs.map(e=>`<a class="btn ghost small" style="justify-content:space-between" href="#event-${e.id}"><span>${esc(e.title)}</span><span class="mono">${dParts(e.date).m} ${dParts(e.date).d}</span></a>`).join("")}</div></div></div></div>`;
+ $("#mx").onclick=closeLayer;$("#m").onclick=ev=>{if(ev.target.id==="m")closeLayer()};$("#mx").focus()}
+async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);toast(okMsg)}catch(err){toast("Copy failed. Select the text to copy it.")}}
+
+/* ---------- Bindings ---------- */
+function bind(h){
+ $$("[data-spk]").forEach(b=>b.onclick=ev=>{ev.preventDefault();openSpk(b.dataset.spk)});
+ $$("[data-fav]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const id=b.dataset.fav;
+  state.favs=isFav(id)?state.favs.filter(x=>x!==id):[...state.favs,id];save();
+  $$(`[data-fav="${id}"]`).forEach(x=>{x.setAttribute("aria-pressed",isFav(id));x.textContent=isFav(id)?"♥":"♡";x.classList.remove("pop");void x.offsetWidth;x.classList.add("pop")});
+  updateFavBadge();toast(isFav(id)?"Saved to My space":"Removed from saved");if(state.favOnly||h==="my-space")render()});
+ $$("[data-cat]").forEach(b=>b.onclick=()=>{state.filter=b.dataset.cat;render()});
+ if($("#favOnly"))$("#favOnly").onclick=()=>{state.favOnly=!state.favOnly;render()};
+ if($("#sort"))$("#sort").onchange=ev=>{state.sort=ev.target.value;render()};
+ if($("#resetF"))$("#resetF").onclick=()=>{state.filter="All";state.q="";state.favOnly=false;render()};
+ const q=$("#q");if(q)q.oninput=()=>{state.q=q.value;const pos=q.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)};
+ $$("[data-tab]").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render()});
+ $$("[data-day]").forEach(b=>b.onclick=()=>{state.day=+b.dataset.day;render()});
+ $$("[data-agenda]").forEach(b=>b.onclick=()=>{const k=b.dataset.agenda;const on=state.agenda.includes(k);state.agenda=on?state.agenda.filter(x=>x!==k):[...state.agenda,k];save();toast(on?"Removed from your agenda":"Added to your agenda");render()});
+ if($("#shareBtn"))$("#shareBtn").onclick=()=>copyText(location.href,"Event link copied");
+ if(h.startsWith("event-")){const e=EVENTS.find(x=>x.id===h.slice(6));if(!e)return;
+  $$('input[name="tier"]').forEach(r=>r.onchange=()=>{state.tierIdx=+r.value;state.qty=Math.min(state.qty,e.tiers[state.tierIdx].left);rerenderBook()});
+  const mx=()=>Math.min(10,e.tiers[state.tierIdx].left);
+  if($("#plus")){$("#plus").onclick=()=>{if(state.qty>=mx())toast(`Maximum ${mx()} tickets for this tier`);state.qty=Math.min(mx(),state.qty+1);rerenderBook()};$("#minus").onclick=()=>{state.qty=Math.max(1,state.qty-1);rerenderBook()}}
+  if($("#applyPromo"))$("#applyPromo").onclick=()=>{if(state.promo){state.promo=null;rerenderBook();return}const v=$("#promo").value.trim().toUpperCase();
+   if(PROMOS[v]){state.promo=v;rerenderBook();toast("Promo code applied")}else{const m=$("#promoMsg");m.className="promo-msg bad";m.textContent=v?"This code is not valid. Check the spelling and try again.":"Enter a code first."}};
+  if($("#promo"))$("#promo").onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();$("#applyPromo").click()}};
+  if($("#next"))$("#next").onclick=()=>{state.step=2;rerenderBook();setTimeout(()=>$("#bname")&&$("#bname").focus(),0)};
+  if($("#back"))$("#back").onclick=()=>{state.step=1;rerenderBook()};
+  if($("#again"))$("#again").onclick=()=>{state.issued=null;state.step=1;state.qty=1;state.promo=null;rerenderBook()};
+  const f=$("#bookForm");if(f){f.querySelectorAll('input[name="pay"]').forEach(r=>r.onchange=()=>state.form.pay=r.value);
+   f.onsubmit=ev=>{ev.preventDefault();const n=$("#bname").value.trim(),m=$("#bemail").value.trim();state.form.name=n;state.form.email=m;let ok=true;
+    const okN=n.length>=2,okM=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m);
+    $("#e-name").textContent=okN?"":"Please enter your full name.";$("#bname").setAttribute("aria-invalid",!okN);
+    $("#e-email").textContent=okM?"":"Please enter a valid email, for example name@domain.com.";$("#bemail").setAttribute("aria-invalid",!okM);
+    if(!okN||!okM)return;
+    const btn=$("#payBtn");btn.disabled=true;btn.innerHTML=`<span class="spinner"></span> Processing payment`;
+    setTimeout(()=>{const c=priceCalc(e);const b={ev:e.id,name:n,email:m,tier:c.t.n,qty:state.qty,total:c.total,pay:state.form.pay,code:code(),at:Date.now()};
+     c.t.left-=state.qty;e.sold+=state.qty;state.bookings.push(b);state.issued=b;state.step=1;state.promo=null;save();rerenderBook();updateFavBadge();toast("Ticket issued: "+b.code)},1400)}}}
+ $$("[data-gal]").forEach(b=>b.onclick=()=>{state.galFilter=b.dataset.gal;render()});
+ $$("[data-lb]").forEach(b=>b.onclick=()=>openLightbox(+b.dataset.lb));
+ $$("[data-pack]").forEach(b=>b.onclick=()=>{state.contactSubject="Sponsorship";state.contactPrefill=`Hello, we are interested in the ${b.dataset.pack} sponsorship pack for the 2027 season. Could you send us more details?`;location.hash="contact"});
+ const nf=$("#newsForm");if(nf)nf.onsubmit=ev=>{ev.preventDefault();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("#newsMail").value.trim())){state.newsDone=true;render();toast("Subscribed")}else $("#newsErr").textContent="Please enter a valid email address."};
+ const cm=$("#cmsg");if(cm){const upd=()=>$("#cCount").textContent=`${cm.value.length} / 600`;upd();cm.oninput=upd}
+ if($("#copyMail"))$("#copyMail").onclick=()=>copyText($("#mailTxt").textContent,"Email address copied");
+ const cf=$("#cform");if(cf)cf.onsubmit=ev=>{ev.preventDefault();
+  const okN=!!$("#cname").value.trim(),okM=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("#cmail").value.trim()),okT=$("#cmsg").value.trim().length>=10;
+  $("#ce-name").textContent=okN?"":"Please enter your name.";$("#ce-mail").textContent=okM?"":"Please enter a valid email address.";$("#ce-msg").textContent=okT?"":"Please write at least 10 characters.";
+  if(okN&&okM&&okT){state.contactSent=true;state.contactPrefill="";state.contactSubject="";render()}};
+ if($("#cagain"))$("#cagain").onclick=()=>{state.contactSent=false;render()};
+ const aq=$("#adminQ");if(aq)aq.oninput=()=>{state.adminQ=aq.value;const pos=aq.selectionStart;render();const n=$("#adminQ");n.focus();n.setSelectionRange(pos,pos)};
+ $$("[data-toggle]").forEach(b=>b.onclick=()=>{const e=EVENTS.find(x=>x.id===b.dataset.toggle);e.status=e.status==="pub"?"draft":"pub";save();render();toast(e.status==="pub"?"Event published":"Event moved to drafts")});
+ $$("[data-del]").forEach(b=>b.onclick=()=>{state.pendingDelete=b.dataset.del;render()});
+ $$("[data-del-no]").forEach(b=>b.onclick=()=>{state.pendingDelete=null;render()});
+ $$("[data-del-yes]").forEach(b=>b.onclick=()=>{const i=EVENTS.findIndex(x=>x.id===b.dataset.delYes);const t=EVENTS[i].title;EVENTS.splice(i,1);state.pendingDelete=null;state.favs=state.favs.filter(x=>x!==b.dataset.delYes);save();render();toast(`“${t}” deleted`)});
+ if($("#resetData"))$("#resetData").onclick=()=>{EVENTS.splice(0,EVENTS.length,...JSON.parse(JSON.stringify(SEED_EVENTS)));state.bookings=[];state.favs=[];state.agenda=[];save();render();toast("Sample data restored")};
+ const af=$("#aform");if(af)af.onsubmit=ev=>{ev.preventDefault();const t=$("#at").value.trim();if(t.length<3){$("#ae").textContent="The title needs at least 3 characters.";return}
+  const id=t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Date.now().toString(36);const p=Math.max(0,+$("#ap").value||0),cap=Math.max(1,+$("#acap").value||100);
+  const imgs=["stage","network","crowd","lights","friends","meeting"];
+  EVENTS.push({id,title:t,cat:$("#acat").value,date:$("#ad").value||"2027-07-10T18:00",days:1,city:$("#ac").value.trim()||"London",venue:"Venue to be announced",img:imgs[Math.floor(Math.random()*imgs.length)],h1:Math.floor(Math.random()*360),h2:Math.floor(Math.random()*360),cap,sold:0,status:"pub",
+   blurb:"A new event from Tessera. Full details coming soon.",tiers:[{n:"Standard",p,d:"General admission",left:cap}],spk:["amara"],sched:[[["18:00","Doors open","","Main hall"]]]});
+  save();render();toast(`“${t}” is now live in the calendar`)};
+}
+
+/* ---------- Global ---------- */
+function applyTheme(t){if(t)document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme")}
+applyTheme(saved.theme);
+$("#themeBtn").onclick=()=>{const cur=document.documentElement.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");saved.theme=cur==="dark"?"light":"dark";applyTheme(saved.theme);save()};
+$("#menuBtn").onclick=()=>{const n=$("#nav");n.classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",n.classList.contains("open"))};
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("#layer").innerHTML)closeLayer();
+ if(state.lbIndex>=0){if(ev.key==="ArrowRight")openLightbox((state.lbIndex+1)%GALLERY.length);if(ev.key==="ArrowLeft")openLightbox((state.lbIndex-1+GALLERY.length)%GALLERY.length)}});
+window.addEventListener("hashchange",()=>{state.tab="about";state.day=0;state.step=1;state.qty=1;state.tierIdx=-1;state.promo=null;state.issued=null;state.pendingDelete=null;$("#nav").classList.remove("open");closeLayer();render();window.scrollTo(0,0)});
+render();
+</script>
