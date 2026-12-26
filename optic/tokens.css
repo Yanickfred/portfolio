@@ -1,0 +1,18 @@
+/* OPTIC design tokens — source of truth */
+:root {
+  --optic-forest: #173D32;
+  --optic-forest-deep: #102D25;
+  --optic-sage: #6D8B70;
+  --optic-copper: #C8895A;
+  --optic-copper-soft: #E8C4A8;
+  --optic-paper: #FAF8F3;
+  --optic-bone: #F0EEE7;
+  --optic-ash: #68736C;
+  --optic-ink: #1D302B;
+  --optic-radius: 18px;
+  --optic-radius-sm: 10px;
+  --optic-font-heading: "Besley", Georgia, serif;
+  --optic-font-body: "Inter", Arial, sans-serif;
+  --optic-content-width: 1200px;
+  --optic-header-width: 1320px;
+}

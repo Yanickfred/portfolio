@@ -1,0 +1,135 @@
+{
+  "site": "https://optic.lxi.be/",
+  "site_name": "OPTIC",
+  "locale": "en_US",
+  "timezone": "America/Chicago",
+  "front_page_id": 8,
+  "front_page_slug": "home",
+  "theme": "Ipsum",
+  "editor": "Gutenberg custom HTML + global CSS",
+  "design_settings": {
+    "color": {
+      "palette": {
+        "custom": [
+          {
+            "name": "Forest Green",
+            "slug": "deep-ink",
+            "color": "#173D32"
+          },
+          {
+            "name": "Deep Forest",
+            "slug": "slate",
+            "color": "#102D25"
+          },
+          {
+            "name": "Warm Copper",
+            "slug": "warm-copper",
+            "color": "#C8895A"
+          },
+          {
+            "name": "Soft Copper",
+            "slug": "soft-copper",
+            "color": "#E8C4A8"
+          },
+          {
+            "name": "Paper",
+            "slug": "paper",
+            "color": "#FAF8F3"
+          },
+          {
+            "name": "Bone",
+            "slug": "bone",
+            "color": "#F0EEE7"
+          },
+          {
+            "name": "Ash",
+            "slug": "ash",
+            "color": "#68736C"
+          },
+          {
+            "name": "Mist",
+            "slug": "mist",
+            "color": "#D1D5DB"
+          },
+          {
+            "name": "Sage",
+            "slug": "sage",
+            "color": "#6D8B70"
+          },
+          {
+            "name": "Terracotta",
+            "slug": "terracotta",
+            "color": "#B85C38"
+          }
+        ]
+      }
+    },
+    "typography": {
+      "fontFamilies": {
+        "custom": [
+          {
+            "name": "Besley",
+            "slug": "besley",
+            "fontFamily": "Besley, Georgia, serif"
+          },
+          {
+            "name": "Inter",
+            "slug": "inter",
+            "fontFamily": "Inter, Arial, sans-serif"
+          }
+        ]
+      }
+    }
+  },
+  "global_styles": {
+    "styles": {
+      "color": {
+        "background": "#FAF8F3",
+        "text": "#1D302B"
+      },
+      "typography": {
+        "fontFamily": "var(--wp--preset--font-family--inter)",
+        "fontSize": "18px",
+        "lineHeight": "1.6"
+      },
+      "elements": {
+        "heading": {
+          "color": {
+            "text": "#173D32"
+          },
+          "typography": {
+            "fontFamily": "var(--wp--preset--font-family--besley)",
+            "fontWeight": "500",
+            "lineHeight": "1.15"
+          }
+        },
+        "link": {
+          "color": {
+            "text": "#315B49"
+          },
+          ":hover": {
+            "color": {
+              "text": "#A66F45"
+            }
+          }
+        },
+        "button": {
+          "color": {
+            "background": "#C8895A",
+            "text": "#173D32"
+          },
+          "border": {
+            "radius": "4px"
+          },
+          "typography": {
+            "fontFamily": "var(--wp--preset--font-family--inter)",
+            "fontWeight": "600"
+          }
+        }
+      },
+      "spacing": {
+        "blockGap": "24px"
+      }
+    }
+  }
+}
