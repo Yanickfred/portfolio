@@ -13,6 +13,8 @@ A premium editorial-style website concept for a fictional independent optometry 
 
 - `homepage.html`: homepage Gutenberg HTML block.
 - `header.html`: custom block template-part markup for the site header.
+- `footer.html`: custom block template-part markup for the site footer.
+- `pages-core.json`, `pages-services.json`, `pages-legal-drafts.json`, `pages-setup-drafts.json`: exported WordPress page content and metadata.
 - `global-styles.css`: current custom CSS snapshot read from WordPress Global Styles.
 - `tokens.css`: concise design tokens.
 - `site-settings.json`: relevant WordPress settings and theme style tokens.
