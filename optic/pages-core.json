@@ -1,0 +1,62 @@
+{
+  "source": "WordPress site optic.lxi.be",
+  "locale": "en_US",
+  "pages": [
+    {
+      "id": 9,
+      "slug": "services",
+      "status": "publish",
+      "title": "Services",
+      "content": "<!-- wp:heading {\"level\":1} --><h1>Eye care services</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Personalized eye care begins with understanding your vision, comfort, and daily routine. Explore our services and contact our team to discuss the right next step.</p><!-- /wp:paragraph --><!-- wp:heading --><h2>Our services</h2><!-- /wp:heading --><!-- wp:list --><ul><li>Comprehensive eye exams</li><li>Contact lens fitting</li><li>Pediatric eye care</li><li>Low vision support</li><li>Vision therapy</li><li>Dry eye care</li><li>Orthokeratology consultations</li></ul><!-- /wp:list --><!-- wp:paragraph --><p>Service availability and clinical suitability should be confirmed directly with the practice before booking.</p><!-- /wp:paragraph --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/book/\">Request an appointment</a></div><!-- /wp:button --></div><!-- /wp:buttons -->",
+      "excerpt": ""
+    },
+    {
+      "id": 10,
+      "slug": "frames",
+      "status": "publish",
+      "title": "Frames",
+      "content": "<!-- wp:heading {\"level\":1} --><h1>Find your frame</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Explore eyewear by shape, material, color, and personal style. Our frame gallery is a visual guide; availability and fit should be confirmed with the optical team.</p><!-- /wp:paragraph --><!-- wp:heading --><h2>A thoughtful selection</h2><!-- /wp:heading --><!-- wp:paragraph --><p>From understated everyday designs to distinctive statement frames, we help you consider comfort, fit, lens needs, and the look you love.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><em>Frame imagery and brand references will be added after product and image permissions are confirmed. This is a showcase only; no online prices or checkout are offered.</em></p><!-- /wp:paragraph -->",
+      "excerpt": ""
+    },
+    {
+      "id": 11,
+      "slug": "insurance",
+      "status": "publish",
+      "title": "Insurance",
+      "content": "<!-- wp:heading {\"level\":1} --><h1>Insurance and payment</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Vision plan benefits vary by provider and individual coverage. Contact our team before your visit so we can help you understand what information to bring and what questions to ask your insurer.</p><!-- /wp:paragraph --><!-- wp:heading --><h2>Before your appointment</h2><!-- /wp:heading --><!-- wp:list --><ul><li>Bring your current vision plan or insurance card.</li><li>Have your member information available.</li><li>Confirm eligibility, copays, allowances, and out-of-network benefits with your insurer.</li></ul><!-- /wp:list --><!-- wp:paragraph --><p>Accepted plans and payment methods must be confirmed by the practice. No coverage is guaranteed by this demonstration page.</p><!-- /wp:paragraph -->",
+      "excerpt": ""
+    },
+    {
+      "id": 12,
+      "slug": "team",
+      "status": "publish",
+      "title": "Our Team",
+      "content": "<!-- wp:heading {\"level\":1} --><h1>Meet the team</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Good eye care is a conversation. Our demonstration team profiles show the intended structure for introducing licensed professionals and optical staff.</p><!-- /wp:paragraph --><!-- wp:heading --><h2>Dr. Maya Ellison, OD</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Optometrist profile placeholder. Credentials, licensing, clinical interests, and biography must be verified before publication.</p><!-- /wp:paragraph --><!-- wp:heading --><h2>Dr. Daniel Park, OD</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Optometrist profile placeholder. Credentials, licensing, clinical interests, and biography must be verified before publication.</p><!-- /wp:paragraph --><!-- wp:heading --><h2>Jordan Reyes, Licensed Optician</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Optical team profile placeholder. Professional credentials and biography must be verified before publication.</p><!-- /wp:paragraph -->",
+      "excerpt": ""
+    },
+    {
+      "id": 13,
+      "slug": "practice",
+      "status": "publish",
+      "title": "Our Practice",
+      "content": "<!-- wp:heading {\"level\":1} --><h1>A more personal approach to eye care</h1><!-- /wp:heading --><!-- wp:paragraph --><p>OPTIC is presented as an independent community eye care practice in Austin, Texas. The experience is designed around clear communication, thoughtful recommendations, and a welcoming visit from check-in to follow-up.</p><!-- /wp:paragraph --><!-- wp:heading --><h2>What to expect</h2><!-- /wp:heading --><!-- wp:list --><ul><li>A conversation about your vision goals and concerns.</li><li>Clear explanations of recommended care and available options.</li><li>Time to ask questions and understand next steps.</li><li>Personal guidance when selecting eyewear.</li></ul><!-- /wp:list --><!-- wp:paragraph --><p>All practice descriptions are demonstration copy and must be checked against the real clinic before publication.</p><!-- /wp:paragraph -->",
+      "excerpt": ""
+    },
+    {
+      "id": 14,
+      "slug": "book",
+      "status": "publish",
+      "title": "Book an Appointment",
+      "content": "<!-- wp:heading {\"level\":1} --><h1>Request an appointment</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Tell us how to reach you and the general type of visit you are requesting. A team member can follow up to discuss scheduling.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>For your privacy:</strong> Do not submit symptoms, diagnoses, medication details, insurance identification numbers, or other sensitive health information through this demonstration form. This page does not yet contain a verified secure scheduling system.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Call (512) 555-0184 or email hello@optic-austin.com to discuss an appointment. These are fictional demonstration contact details.</p><!-- /wp:paragraph -->",
+      "excerpt": ""
+    },
+    {
+      "id": 15,
+      "slug": "contact",
+      "status": "publish",
+      "title": "Contact",
+      "content": "<!-- wp:heading {\"level\":1} --><h1>Contact OPTIC</h1><!-- /wp:heading --><!-- wp:paragraph --><p>We would be glad to hear from you. For general questions, use the contact details below. Please do not send private medical information by ordinary email.</p><!-- /wp:paragraph --><!-- wp:heading --><h2>Visit</h2><!-- /wp:heading --><!-- wp:paragraph --><p>1804 South Congress Avenue, Suite 120<br>Austin, TX 78704</p><!-- /wp:paragraph --><!-- wp:heading --><h2>Call or email</h2><!-- /wp:heading --><!-- wp:paragraph --><p>(512) 555-0184<br>hello@optic-austin.com</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Hours, directions, and contact details are placeholders and must be verified before publication.</p><!-- /wp:paragraph -->",
+      "excerpt": ""
+    }
+  ]
+}
