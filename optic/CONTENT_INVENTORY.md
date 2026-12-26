@@ -23,8 +23,8 @@ All visitor-facing copy is written in American English.
 | Accessibility | accessibility | Draft |
 | Terms of Use | terms | Draft |
 | Privacy Policy | privacy-policy | Draft |
-| WordPress Privacy Policy Template | politique-de-confidentialite | Draft |
-| Sample Page | page-d-exemple | Draft |
+| WordPress Privacy Policy Template | wordpress-privacy-policy-template | Draft |
+| Sample Page | sample-page | Draft |
 
 ## Language cleanup
 
